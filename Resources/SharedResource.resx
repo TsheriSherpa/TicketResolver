@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="AppTitle" xml:space="preserve"><value>TicketResolver</value></data>
+  <data name="AppSubtitle" xml:space="preserve"><value>IT Support Ticket Management</value></data>
+  <data name="Home" xml:space="preserve"><value>Home</value></data>
+  <data name="NewTicket" xml:space="preserve"><value>New Ticket</value></data>
+  <data name="AllTickets" xml:space="preserve"><value>All Tickets</value></data>
+  <data name="MyTickets" xml:space="preserve"><value>My Tickets</value></data>
+  <data name="Logout" xml:space="preserve"><value>Logout</value></data>
+  <data name="Login" xml:space="preserve"><value>Login</value></data>
+  <data name="Signup" xml:space="preserve"><value>Sign Up</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Title" xml:space="preserve"><value>Title</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="FullName" xml:space="preserve"><value>Full Name</value></data>
+  <data name="Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Language" xml:space="preserve"><value>Language Detected</value></data>
+  <data name="Submitted" xml:space="preserve"><value>Submitted</value></data>
+  <data name="Translation" xml:space="preserve"><value>Translation</value></data>
+  <data name="Original" xml:space="preserve"><value>Original</value></data>
+  <data name="ResolutionNotes" xml:space="preserve"><value>Resolution Notes</value></data>
+  <data name="Submit" xml:space="preserve"><value>Submit Ticket</value></data>
+  <data name="Update" xml:space="preserve"><value>Update Status</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ViewDetails" xml:space="preserve"><value>View Details</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Open" xml:space="preserve"><value>Open</value></data>
+  <data name="InProgress" xml:space="preserve"><value>In Progress</value></data>
+  <data name="Complete" xml:space="preserve"><value>Complete</value></data>
+  <data name="Low" xml:space="preserve"><value>Low</value></data>
+  <data name="Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="High" xml:space="preserve"><value>High</value></data>
+  <data name="Critical" xml:space="preserve"><value>Critical</value></data>
+  <data name="Hardware" xml:space="preserve"><value>Hardware</value></data>
+  <data name="Software" xml:space="preserve"><value>Software</value></data>
+  <data name="Network" xml:space="preserve"><value>Network</value></data>
+  <data name="Access" xml:space="preserve"><value>Access / Permissions</value></data>
+  <data name="Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="NoTickets" xml:space="preserve"><value>No tickets found.</value></data>
+  <data name="SubmitSuccess" xml:space="preserve"><value>Ticket submitted successfully.</value></data>
+  <data name="TitlePlaceholder" xml:space="preserve"><value>Brief description of the issue</value></data>
+  <data name="DescriptionPlaceholder" xml:space="preserve"><value>Describe the problem in detail...</value></data>
+  <data name="TicketNumber" xml:space="preserve"><value>Ticket #</value></data>
+  <data name="SubmittedBy" xml:space="preserve"><value>Submitted by</value></data>
+  <data name="WelcomeBack" xml:space="preserve"><value>Welcome back</value></data>
+  <data name="AlreadyHaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="DontHaveAccount" xml:space="preserve"><value>Don't have an account?</value></data>
+  <data name="AdminPanel" xml:space="preserve"><value>Admin Panel</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="AllStatuses" xml:space="preserve"><value>All Statuses</value></data>
+</root>

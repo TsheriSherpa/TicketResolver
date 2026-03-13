@@ -1,0 +1,87 @@
+@page "/tickets"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject TicketService TicketSvc
+@inject IStringLocalizer<SharedResource> L
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>@L["AppTitle"] — @L["AllTickets"]</PageTitle>
+
+<div class="page-header">
+    <h2>@(isAdmin ? @L["AllTickets"] : @L["MyTickets"])</h2>
+    <a href="/tickets/new" class="btn btn-primary">+ @L["NewTicket"]</a>
+</div>
+
+<div class="filter-bar">
+    <select @bind="statusFilter" @bind:after="Load">
+        <option value="">@L["AllStatuses"]</option>
+        <option value="Open">@L["Open"]</option>
+        <option value="InProgress">@L["InProgress"]</option>
+        <option value="Complete">@L["Complete"]</option>
+    </select>
+</div>
+
+@if (tickets == null)
+{
+    <p>Loading...</p>
+}
+else if (!tickets.Any())
+{
+    <p class="empty">@L["NoTickets"]</p>
+}
+else
+{
+    <div class="ticket-list">
+        @foreach (var t in tickets)
+        {
+            <div class="ticket-card pri-@t.Priority.ToString().ToLower()">
+                <div class="ticket-meta-row">
+                    <span class="ticket-id">#@t.Id</span>
+                    <span class="badge st-@t.Status.ToString().ToLower()">@L[t.Status.ToString()]</span>
+                    <span class="badge">@L[t.Priority.ToString()]</span>
+                    <span class="badge lang">@(t.Language == TicketLanguage.French ? "🇫🇷 FR" : "🇨🇦 EN")</span>
+                    @if (isAdmin && t.User != null)
+                    {
+                        <span class="badge user-badge">@t.User.FullName</span>
+                    }
+                </div>
+                <h3 class="ticket-title">@t.Title</h3>
+                <p class="ticket-desc">@Truncate(t.Description, 120)</p>
+                <div class="ticket-footer">
+                    <span class="ticket-date">@t.CreatedAt.ToString("MMM d, yyyy")</span>
+                    <a href="/tickets/@t.Id" class="btn btn-sm">@L["ViewDetails"]</a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<Ticket>? tickets;
+    private string statusFilter = "";
+    private bool isAdmin;
+    private int userId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        isAdmin  = auth.User.IsInRole("Admin");
+        var c    = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        userId   = c != null ? int.Parse(c.Value) : 0;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        var all = isAdmin
+            ? await TicketSvc.GetAllAsync()
+            : await TicketSvc.GetByUserAsync(userId);
+
+        tickets = string.IsNullOrEmpty(statusFilter)
+            ? all
+            : all.Where(t => t.Status.ToString() == statusFilter).ToList();
+    }
+
+    private string Truncate(string s, int max) =>
+        s.Length > max ? s[..max] + "..." : s;
+}

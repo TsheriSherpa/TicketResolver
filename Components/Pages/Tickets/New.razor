@@ -1,0 +1,96 @@
+@page "/tickets/new"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject TicketService TicketSvc
+@inject NavigationManager Nav
+@inject IStringLocalizer<SharedResource> L
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>@L["AppTitle"] — @L["NewTicket"]</PageTitle>
+
+<h2>@L["NewTicket"]</h2>
+
+@if (success)
+{
+    <div class="alert success">@L["SubmitSuccess"] <a href="/tickets">@L["AllTickets"]</a></div>
+}
+else
+{
+    <div class="form-card">
+        <div class="form-group">
+            <label>@L["Title"] *</label>
+            <input @bind="title" class="form-control" placeholder="@L["TitlePlaceholder"]" />
+        </div>
+        <div class="form-group">
+            <label>@L["Description"] *</label>
+            <textarea @bind="description" class="form-control" rows="5"
+                      placeholder="@L["DescriptionPlaceholder"]"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>@L["Category"]</label>
+                <select @bind="category" class="form-control">
+                    @foreach (var c in Enum.GetValues<TicketCategory>())
+                    {
+                        <option value="@c">@L[c.ToString()]</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>@L["Priority"]</label>
+                <select @bind="priority" class="form-control">
+                    @foreach (var p in Enum.GetValues<TicketPriority>())
+                    {
+                        <option value="@p">@L[p.ToString()]</option>
+                    }
+                </select>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert error">@error</div>
+        }
+        <div class="form-actions">
+            <button class="btn btn-primary" @onclick="Submit" disabled="@submitting">
+                @(submitting ? "..." : @L["Submit"])
+            </button>
+            <a href="/tickets" class="btn btn-secondary">@L["Back"]</a>
+        </div>
+    </div>
+}
+
+@code {
+    private string title = "", description = "", error = "";
+    private TicketCategory category = TicketCategory.Software;
+    private TicketPriority priority = TicketPriority.Medium;
+    private bool submitting, success;
+    private int userId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        var c    = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        userId   = c != null ? int.Parse(c.Value) : 0;
+    }
+
+    private async Task Submit()
+    {
+        error = "";
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(description))
+        {
+            error = "Please fill in all required fields.";
+            return;
+        }
+        submitting = true;
+        await TicketSvc.CreateAsync(new Ticket
+        {
+            Title       = title,
+            Description = description,
+            Category    = category,
+            Priority    = priority,
+            UserId      = userId
+        });
+        success    = true;
+        submitting = false;
+    }
+}

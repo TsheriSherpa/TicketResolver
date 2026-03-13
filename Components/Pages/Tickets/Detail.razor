@@ -1,0 +1,121 @@
+@page "/tickets/{Id:int}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject TicketService TicketSvc
+@inject NavigationManager Nav
+@inject IStringLocalizer<SharedResource> L
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>@L["AppTitle"] — @L["TicketNumber"]@Id</PageTitle>
+
+@if (ticket == null)
+{
+    <p>Loading...</p>
+}
+else if (!canView)
+{
+    <div class="alert error">Access denied.</div>
+}
+else
+{
+    <div class="detail-header">
+        <a href="/tickets" class="btn btn-secondary btn-sm">← @L["Back"]</a>
+        <h2>@L["TicketNumber"]@ticket.Id — @ticket.Title</h2>
+    </div>
+
+    <div class="badge-row">
+        <span class="badge st-@ticket.Status.ToString().ToLower()">@L[ticket.Status.ToString()]</span>
+        <span class="badge">@L[ticket.Priority.ToString()]</span>
+        <span class="badge">@L[ticket.Category.ToString()]</span>
+        <span class="badge lang">@(ticket.Language == TicketLanguage.French ? "🇫🇷 French" : "🇨🇦 English")</span>
+    </div>
+
+    <!-- Side-by-side bilingual -->
+    <div class="bilingual-grid">
+        <div class="bilingual-panel">
+            <h4>@L["Original"]</h4>
+            <p class="field-lbl">@L["Title"]</p>
+            <p class="field-val">@ticket.Title</p>
+            <p class="field-lbl">@L["Description"]</p>
+            <p class="field-val">@ticket.Description</p>
+        </div>
+        <div class="bilingual-panel translated">
+            <h4>@L["Translation"]</h4>
+            <p class="field-lbl">@L["Title"]</p>
+            <p class="field-val">@(ticket.TranslatedTitle ?? "—")</p>
+            <p class="field-lbl">@L["Description"]</p>
+            <p class="field-val">@(ticket.TranslatedDescription ?? "—")</p>
+        </div>
+    </div>
+
+    <div class="info-section">
+        @if (ticket.User != null)
+        {
+            <p><strong>@L["SubmittedBy"]:</strong> @ticket.User.FullName (@ticket.User.Email)</p>
+        }
+        <p><strong>@L["Submitted"]:</strong> @ticket.CreatedAt.ToString("MMMM d, yyyy HH:mm") UTC</p>
+        @if (!string.IsNullOrEmpty(ticket.ResolutionNotes))
+        {
+            <p><strong>@L["ResolutionNotes"]:</strong> @ticket.ResolutionNotes</p>
+        }
+    </div>
+
+    <!-- Admin-only status update -->
+    @if (isAdmin)
+    {
+        <div class="update-section">
+            <h4>@L["Update"]</h4>
+            <div class="status-buttons">
+                @foreach (var s in Enum.GetValues<TicketStatus>())
+                {
+                    <button class="btn @(ticket.Status == s ? "btn-primary" : "btn-secondary")"
+                            @onclick="@(() => SetStatus(s))">
+                        @L[s.ToString()]
+                    </button>
+                }
+            </div>
+            <div class="form-group" style="margin-top:14px">
+                <label>@L["ResolutionNotes"]</label>
+                <textarea @bind="notes" class="form-control" rows="3"></textarea>
+            </div>
+            <button class="btn btn-primary" style="margin-top:8px" @onclick="SaveUpdate">@L["Update"]</button>
+            @if (!string.IsNullOrEmpty(updateMsg))
+            {
+                <div class="alert success" style="margin-top:10px">@updateMsg</div>
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Ticket? ticket;
+    private bool isAdmin, canView;
+    private int userId;
+    private string notes = "", updateMsg = "";
+    private TicketStatus newStatus;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth = await AuthState.GetAuthenticationStateAsync();
+        isAdmin  = auth.User.IsInRole("Admin");
+        var c    = auth.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        userId   = c != null ? int.Parse(c.Value) : 0;
+
+        ticket  = await TicketSvc.GetByIdAsync(Id);
+        canView = ticket != null && (isAdmin || ticket.UserId == userId);
+        if (ticket != null) newStatus = ticket.Status;
+    }
+
+    private void SetStatus(TicketStatus s) { newStatus = s; }
+
+    private async Task SaveUpdate()
+    {
+        if (ticket == null) return;
+        ticket    = await TicketSvc.UpdateStatusAsync(Id, newStatus,
+                        string.IsNullOrWhiteSpace(notes) ? null : notes);
+        updateMsg = "✅ Updated.";
+        StateHasChanged();
+    }
+}

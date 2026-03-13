@@ -1,0 +1,79 @@
+@namespace TicketResolverBase.Components.Layout
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+@inject LanguageService Lang
+@implements IDisposable
+
+<div class="app-wrapper">
+    <header class="app-header">
+        <div class="header-brand">
+            <a href="/" class="brand-link">@Lang.Get("AppTitle")</a>
+            <span class="brand-sub">@Lang.Get("AppSubtitle")</span>
+            <p>Culture: @System.Globalization.CultureInfo.CurrentUICulture.Name;</p>
+            <p>Test: @Lang.Get("Home")</p>
+            <p>Base: @System.AppContext.BaseDirectory</p>
+            <p>Culture: @System.Globalization.CultureInfo.CurrentUICulture.Name</p>
+        </div>
+        <div class="header-right">
+            <AuthorizeView>
+                <Authorized>
+                    <nav class="app-nav">
+                        <a href="/">@Lang.Get("Home")</a>
+                        <AuthorizeView Roles="Admin" Context="adminCtx">
+                            <a href="/tickets">@Lang.Get("AllTickets")</a>
+                        </AuthorizeView>
+                        <AuthorizeView Roles="User" Context="userCtx">
+                            <a href="/tickets">@Lang.Get("MyTickets")</a>
+                        </AuthorizeView>
+                        <a href="/tickets/new">@Lang.Get("NewTicket")</a>
+                    </nav>
+                    <div class="header-user">
+                        <span class="user-name">@context.User.Identity?.Name</span>
+                        <AuthorizeView Roles="Admin" Context="roleCtx">
+                            <span class="role-badge admin">Admin</span>
+                        </AuthorizeView>
+                        <a href="/account/logout" class="btn-logout">@Lang.Get("Logout")</a>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <nav class="app-nav">
+                        <a href="/account/login">@Lang.Get("Login")</a>
+                        <a href="/account/signup">@Lang.Get("Signup")</a>
+                    </nav>
+                </NotAuthorized>
+            </AuthorizeView>
+            <div class="lang-toggle">
+                <button class="lang-btn @(Lang.CurrentLang == "en" ? "active" : "")"
+            @onclick="@(() => SwitchLang("en"))">EN</button>
+    <span>|</span>
+    <button class="lang-btn @(Lang.CurrentLang == "fr" ? "active" : "")"
+            @onclick="@(() => SwitchLang("fr"))">FR</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-main">
+        @Body
+    </main>
+
+    <footer class="app-footer">
+        TicketResolver &mdash; English / Français
+    </footer>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Lang.OnChange += StateHasChanged;
+    }
+
+    private void SwitchLang(string lang)
+    {
+        Lang.SetLanguage(lang);
+    }
+
+    public void Dispose()
+    {
+        Lang.OnChange -= StateHasChanged;
+    }
+}

@@ -1,0 +1,68 @@
+@page "/"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject TicketService TicketSvc
+@inject IStringLocalizer<SharedResource> L
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>@L["AppTitle"] — @L["Dashboard"]</PageTitle>
+
+<h2>@L["Dashboard"]</h2>
+
+@if (stats == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="stats-grid">
+        <div class="stat-card total">
+            <span class="stat-num">@stats.Total</span>
+            <span class="stat-lbl">@L["Total"]</span>
+        </div>
+        <div class="stat-card open">
+            <span class="stat-num">@stats.Open</span>
+            <span class="stat-lbl">@L["Open"]</span>
+        </div>
+        <div class="stat-card inprogress">
+            <span class="stat-num">@stats.InProgress</span>
+            <span class="stat-lbl">@L["InProgress"]</span>
+        </div>
+        <div class="stat-card complete">
+            <span class="stat-num">@stats.Complete</span>
+            <span class="stat-lbl">@L["Complete"]</span>
+        </div>
+        <div class="stat-card english">
+            <span class="stat-num">@stats.English</span>
+            <span class="stat-lbl">EN</span>
+        </div>
+        <div class="stat-card french">
+            <span class="stat-num">@stats.French</span>
+            <span class="stat-lbl">FR</span>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <a href="/tickets/new" class="btn btn-primary">+ @L["NewTicket"]</a>
+        <a href="/tickets" class="btn btn-secondary">@L["AllTickets"]</a>
+    </div>
+}
+
+@code {
+    private TicketStats? stats;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var auth   = await AuthState.GetAuthenticationStateAsync();
+        var user   = auth.User;
+        bool admin = user.IsInRole("Admin");
+        int? uid   = admin ? null : GetUserId(user);
+        stats = await TicketSvc.GetStatsAsync(uid);
+    }
+
+    private int? GetUserId(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var claim = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        return claim != null ? int.Parse(claim.Value) : null;
+    }
+}
